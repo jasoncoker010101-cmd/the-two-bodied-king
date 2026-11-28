@@ -231,4 +231,24 @@ function addPlant(parent, x, z, scale = 1) {
 function limbSegment(parent, a, b, radius, mat, name) {
   const start = new THREE.Vector3(...a), end = new THREE.Vector3(...b);
   const length = start.distanceTo(end);
-  con
+  const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(radius, Math.max(.01, length - radius * 2), 4, 8), mat);
+  mesh.name = name;
+  mesh.position.copy(start).add(end).multiplyScalar(.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), end.clone().sub(start).normalize());
+  mesh.castShadow
+  parent.add(mesh);
+  return mesh;
+}
+function createPerson(parent, config = {}) {
+  const root = new THREE.Group();
+  root.name = config.name || 'character';
+  parent.add(root);
+  const suit = material(config.suit ?? 0x242c36, .72, .05);
+  const shirt = material(config.shirt ?? 0xe1ddd3, .86);
+  const skin = material(config.skin ?? 0xd0a184, .78);
+  const hair = material(config.hair ?? 0x777a7b, .92);
+  const accent = material(config.accent ?? 0x9b7645, .5, .18);
+  const shoe = material(config.shoe ?? 0x171a20, .46, .12);
+
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.37, .58, 5, 12), suit);
+  body.name = 'torso'; body.position.set(0, 1.25, 0); body.castShadow = true;
