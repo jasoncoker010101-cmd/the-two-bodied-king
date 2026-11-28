@@ -32,4 +32,4 @@ The environments and characters are built from real Three.js geometry and materi
 
 ## Hosting
 
-This repository is set up for static hosting such as GitHub Pages. No build step is required. Three.js and its OrbitControls module are loaded from jsDelivr, and the typography is loaded from Google Fonts; those external resources therefore require an internet connection.
+This repository is set up for static hosting such as GitHub Pages. No build step is required. The scene engine is gzip-compressed for delivery and decompressed in the browser with the built-in `DecompressionStream` API. Three.js and its OrbitControls module are loaded from jsDelivr, and the typography is loaded from Google Fonts; those external resources therefore require an internet connection. Use a current Chrome or Samsung Internet browser with WebGL enabled.
