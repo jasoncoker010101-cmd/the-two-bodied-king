@@ -192,4 +192,43 @@ function setGroup(name) {
   state.activeWorld = name;
   scene.fog.color.set(name === 'bedroom' ? 0x3b414b : name === 'office' || name === 'ceremony' || name === 'corridor' ? 0x454950 : name === 'street' ? 0x96999b : 0x9aa6ae);
   scene.fog.density = name === 'bedroom' ? 0.013 : name === 'street' ? 0.003 : 0.0045;
-  scene.background.set(name === 'bedroom' ? 0x2d3541 : name === 'office' || name === 'ceremony' || name === '
+  scene.background.set(name === 'bedroom' ? 0x2d3541 : name === 'office' || name === 'ceremony' || name === 'corridor' ? 0x252b34 : name === 'street' ? 0xa6adb1 : 0x9aa6ae);
+}
+function createRoot(name) {
+  const group = new THREE.Group();
+  group.name = `${name}-environment`;
+  scene.add(group);
+  worldGroups[name] = group;
+  group.visible = false;
+  return group;
+}
+function addFacadeWindow(parent, x, y, z, w, h, frameMat, glassMat, facing = 'front') {
+  const depth = 0.13;
+  const pane = addBox(parent, 'window-glass', [x, y, z], [w, h, 0.08], glassMat, { cast: false });
+  if (facing === 'front') {
+    addBox(parent, 'window-frame-top', [x, y + h / 2, z + .07], [w + .16, .12, depth], frameMat);
+    addBox(parent, 'window-frame-bottom', [x, y - h / 2, z + .07], [w + .16, .12, depth], frameMat);
+    addBox(parent, 'window-frame-left', [x - w / 2, y, z + .07], [.12, h, depth], frameMat);
+    addBox(parent, 'window-frame-right', [x + w / 2, y, z + .07], [.12, h, depth], frameMat);
+    addBox(parent, 'window-mullion', [x, y, z + .11], [.045, h, .04], frameMat);
+  }
+  return pane;
+}
+function addPlant(parent, x, z, scale = 1) {
+  const pot = material(0x464b50);
+  addCylinder(parent, 'stone-planter', [x, .38 * scale, z], .34 * scale, .42 * scale, .72 * scale, pot, 12);
+  const trunk = material(0x59483a);
+  addCylinder(parent, 'tree-trunk', [x, 1.55 * scale, z], .09 * scale, .13 * scale, 1.9 * scale, trunk, 8);
+  const leaves = material(0x50645b, .95);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    addSphere(parent, 'tree-canopy', [x + Math.cos(a) * .45 * scale, 2.15 * scale + (i % 2) * .28 * scale, z + Math.sin(a) * .4 * scale], [.62 * scale, .72 * scale, .58 * scale], leaves, 12);
+  }
+  addSphere(parent, 'tree-crown', [x, 2.65 * scale, z], [.62 * scale, .7 * scale, .6 * scale], leaves, 12);
+}
+
+// Character construction is all real geometry; each person has a separate articulated rig.
+function limbSegment(parent, a, b, radius, mat, name) {
+  const start = new THREE.Vector3(...a), end = new THREE.Vector3(...b);
+  const length = start.distanceTo(end);
+  con
