@@ -35,8 +35,26 @@ async function bootCinematicEngine() {
   status("Building the cinematic worlds");
 
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-  const source = await new Response(stream).text();
+  let source = await new Response(stream).text();
   if (!source.startsWith("import * as THREE")) throw new Error("The 3D scene bundle could not be verified.");
+
+  // Draw the red-eye layer over the finished monochrome frame without clearing it.
+  const oldEyePass = `    renderer.clearDepth();
+    camera.layers.set(1);
+    renderer.render(scene, camera);
+    camera.layers.set(0);`;
+  const safeEyePass = `    renderer.clearDepth();
+    const previousBackground = scene.background;
+    const previousAutoClear = renderer.autoClear;
+    scene.background = null;
+    renderer.autoClear = false;
+    camera.layers.set(1);
+    renderer.render(scene, camera);
+    camera.layers.set(0);
+    renderer.autoClear = previousAutoClear;
+    scene.background = previousBackground;`;
+  if (!source.includes(oldEyePass)) throw new Error("The cinematic eye-overlay pass failed its source check.");
+  source = source.replace(oldEyePass, safeEyePass);
 
   const moduleUrl = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
   try {
