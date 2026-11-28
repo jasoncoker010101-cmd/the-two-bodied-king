@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090b10">
+  <meta name="description" content="The Two-Bodied King — an interactive cinematic 3D anime opening.">
+  <title>The Two-Bodied King — Episode 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="The Two-Bodied King home">
+        <span class="brand-mark">Ⅱ</span>
+        <span class="brand-copy"><strong>THE TWO-BODIED KING</strong><small>AN ORIGINAL 3D ANIME FILM</small></span>
+      </a>
+      <div class="top-meta"><span class="live-dot"></span><span>EPISODE 01</span><i></i><span>THE DAY HE RETIRED</span></div>
+      <button class="top-action" id="inspectToggle" type="button">INSPECT WORLDS <span>↗</span></button>
+    </header>
+
+    <section class="theatre" id="top" aria-label="Interactive 3D movie player">
+      <div id="stage" class="stage">
+        <div class="loading" id="loading"><div class="loading-emblem">Ⅱ</div><div class="loading-title">BUILDING THE WORLD</div><div class="loading-track"><span id="loadBar"></span></div><small id="loadMessage">Preparing the opening sequence</small></div>
+        <div class="frame-vignette"></div>
+        <div class="film-grain"></div>
+        <div class="top-caption"><span class="chapter-kicker" id="chapterKicker">A STORY BETWEEN TWO WORLDS</span><span class="chapter-name" id="chapterName">THE LAST MORNING</span></div>
+        <div class="letterbox letterbox-top"></div><div class="letterbox letterbox-bottom"></div>
+        <div class="subtitle" id="subtitle" aria-live="polite"><span id="speaker"></span><p id="dialogue"></p></div>
+        <div class="red-eyes-overlay" id="redEyesOverlay" aria-hidden="true"><span></span><span></span></div>
+        <div class="impact-flash" id="impactFlash"></div>
+        <div class="ending-card" id="endingCard"><span>AN ORIGINAL FANTASY MYSTERY</span><strong>THE TWO-BODIED KING</strong><small>THE STORY HAS ONLY JUST BEGUN</small></div>
+        <div class="hud-top-right"><span class="render-label"><b></b> REAL-TIME 3D</span><span class="mute-label">NO VOICE TRACK</span></div>
+        <div class="controls">
+          <div class="control-main">
+            <button class="icon-button" id="restartButton" type="button" aria-label="Restart film" title="Restart">↺</button>
+            <button class="play-button" id="playButton" type="button" aria-label="Pause film"><span id="playGlyph">Ⅱ</span></button>
+            <button class="icon-button" id="nextButton" type="button" aria-label="Next chapter" title="Next chapter">»</button>
+            <div class="time-readout"><strong id="timeCurrent">00:00</strong><span>/</span><span id="timeTotal">01:33</span></div>
+          </div>
+          <div class="timeline-wrap"><div class="timeline" id="timeline" role="slider" tabindex="0" aria-label="Movie timeline" aria-valuemin="0" aria-valuemax="93" aria-valuenow="0"><div class="timeline-fill" id="timelineFill"></div><div class="timeline-thumb" id="timelineThumb"></div><div class="chapter-ticks" id="chapterTicks"></div></div></div>
+          <div class="control-right"><span class="quality-pill">4K READY</span><button class="icon-button fullscreen-button" id="fullscreenButton" type="button" aria-label="Fullscreen" title="Fullscreen">⛶</button></div>
+        </div>
+        <div class="inspect-panel" id="inspectPanel" aria-hidden="true">
+          <div class="inspect-heading"><div><small>PRODUCTION VIEW</small><strong>EXPLORE THE WORLDS</strong></div><button id="closeInspect" aria-label="Close inspector">×</button></div>
+          <p>Drag to orbit · Pinch or scroll to zoom · Move around the actual 3D sets.</p>
+          <div class="world-options" id="worldOptions">
+            <button data-world="city" class="selected">01 <span>THE CITY</span></button>
+            <button data-world="office">02 <span>THE OFFICE</span></button>
+            <button data-world="ceremony">03 <span>THE CEREMONY</span></button>
+            <button data-world="corridor">04 <span>THE CORRIDOR</span></button>
+            <button data-world="street">05 <span>THE FINAL WALK</span></button>
+            <button data-world="bedroom">06 <span>THE NOBLE ESTATE</span></button>
+          </div>
+          <div class="inspect-status"><span class="live-dot"></span><span id="inspectStatus">CITY SET · CAMERA FREE</span></div>
+        </div>
+        <div class="error-panel" id="errorPanel" hidden><strong>3D scene couldn't start</strong><p id="errorMessage">Check that WebGL is enabled and try reloading.</p></div>
+      </div>
+    </section>
+
+    <section class="below-stage">
+      <div class="episode-info">
+        <div class="episode-tag">CHAPTER 01 <span>·</span> OPENING SEQUENCE</div>
+        <h1>The Day He Retired</h1>
+        <p>A quiet ending. A stranger's final words. And a world that should not exist.</p>
+      </div>
+      <div class="production-note"><div class="note-icon">✦</div><div><strong>A cinematic, not a video file.</strong><p>Every environment, character, camera move and transition is rendered live in 3D in your browser. Dialogue appears on screen; there are no recorded voices.</p></div></div>
+    </section>
+    <footer><span>THE TWO-BODIED KING</span><span>AN UNOFFICIAL INDEPENDENT PRODUCTION</span><span>BUILT IN REAL-TIME 3D</span></footer>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
