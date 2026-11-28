@@ -144,4 +144,52 @@ const mats = {
 };
 
 function addBox(parent, name, pos, size, mat, opts = {}) {
-  const mesh 
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), mat);
+  mesh.name = name;
+  mesh.position.set(...pos);
+  mesh.castShadow = opts.cast !== false;
+  mesh.receiveShadow = opts.receive !== false;
+  if (opts.rotation) mesh.rotation.set(...opts.rotation);
+  parent.add(mesh);
+  return mesh;
+}
+function addPlane(parent, name, pos, size, mat, rotation = [-Math.PI / 2, 0, 0]) {
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(...size), mat);
+  mesh.name = name;
+  mesh.position.set(...pos);
+  mesh.rotation.set(...rotation);
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+function addCylinder(parent, name, pos, radiusTop, radiusBottom, height, mat, radial = 16) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radiusTop, radiusBottom, height, radial), mat);
+  mesh.name = name;
+  mesh.position.set(...pos);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+function addSphere(parent, name, pos, scale, mat, segments = 20) {
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, segments, Math.max(8, Math.floor(segments * 0.65))), mat);
+  mesh.name = name;
+  mesh.position.set(...pos);
+  mesh.scale.set(...scale);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+function addLight(parent, color, intensity, pos, distance = 20) {
+  const light = new THREE.PointLight(color, intensity, distance, 2);
+  light.position.set(...pos);
+  parent.add(light);
+  return light;
+}
+function setGroup(name) {
+  Object.entries(worldGroups).forEach(([key, group]) => { group.visible = key === name; });
+  state.activeWorld = name;
+  scene.fog.color.set(name === 'bedroom' ? 0x3b414b : name === 'office' || name === 'ceremony' || name === 'corridor' ? 0x454950 : name === 'street' ? 0x96999b : 0x9aa6ae);
+  scene.fog.density = name === 'bedroom' ? 0.013 : name === 'street' ? 0.003 : 0.0045;
+  scene.background.set(name === 'bedroom' ? 0x2d3541 : name === 'office' || name === 'ceremony' || name === '
