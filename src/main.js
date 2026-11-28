@@ -99,4 +99,49 @@ const postMaterial = new THREE.ShaderMaterial({
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position,1.0); }`,
   fragmentShader: `
-    uniform s
+    uniform sampler2D tDiffuse;
+    uniform float uMono;
+    uniform float uRed;
+    uniform float uFlash;
+    varying vec2 vUv;
+    float hash(float n){ return fract(sin(n)*43758.5453); }
+    void main(){
+      vec4 src=texture2D(tDiffuse,vUv);
+      vec3 c=src.rgb;
+      float lum=dot(c,vec3(0.2126,0.7152,0.0722));
+      c=mix(c,vec3(lum*1.07),uMono);
+      float x=vUv.x;
+      float fromTop=1.0-vUv.y;
+      float wav=0.5+0.5*sin(x*31.0+sin(x*9.0)*2.4);
+      float dripDepth=uRed*(0.88+0.26*wav);
+      float topMask=1.0-smoothstep(dripDepth-0.025,dripDepth+0.035,fromTop);
+      float edge=1.0-smoothstep(0.28,0.72,min(min(x,1.0-x),vUv.y));
+      float sideMask=smoothstep(0.0,0.42,uRed)*edge*0.48;
+      float streak=topMask*(0.52+0.32*wav);
+      float bleed=clamp(max(streak,sideMask),0.0,0.92);
+      vec3 deepRed=vec3(0.30,0.006,0.018);
+      c=mix(c,deepRed,bleed);
+      c*=1.0-(uRed*0.55);
+      float finalBlack=smoothstep(0.78,1.0,uRed);
+      c=mix(c,vec3(0.0),finalBlack);
+      c=mix(c,vec3(1.0),uFlash*0.92);
+      gl_FragColor=vec4(c,1.0);
+    }
+  `
+});
+const fullscreenQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMaterial);
+postScene.add(fullscreenQuad);
+
+function material(color, roughness = 0.82, metalness = 0.02, extra = {}) {
+  return new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+}
+const mats = {
+  concrete: material(0x777a79), asphalt: material(0x282e35), paleStone: material(0xc1b7a2), stone: material(0x656b70),
+  gold: material(0xb18b4c, 0.42, 0.58), glass: material(0x526b7b, 0.22, 0.24, { transparent: true, opacity: 0.72 }),
+  darkGlass: material(0x263a4c, 0.18, 0.25), wood: material(0x4b3328), woodLight: material(0x806047),
+  carpet: material(0x493a36), brass: material(0x9c7440, 0.34, 0.68), green: material(0x354b43), red: material(0x742f31),
+  night: material(0x171c24), white: material(0xe4dfd2), black: material(0x161a20), cream: material(0xcac0ad)
+};
+
+function addBox(parent, name, pos, size, mat, opts = {}) {
+  const mesh 
