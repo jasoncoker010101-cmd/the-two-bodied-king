@@ -9,12 +9,28 @@ async function bootCinematicEngine() {
     throw new Error("This browser does not support compressed module loading. Please use a current version of Chrome or Samsung Internet.");
   }
 
-  const response = await fetch(new URL("./main.bundle.gz.b64", import.meta.url));
-  if (!response.ok) throw new Error(`Could not load the 3D scene bundle (${response.status}).`);
+  const [bundleResponse, repairResponse] = await Promise.all([
+    fetch(new URL("./main.bundle.gz.b64", import.meta.url)),
+    fetch(new URL("./bundle-segment-08.b64", import.meta.url))
+  ]);
+  if (!bundleResponse.ok) throw new Error(`Could not load the 3D scene bundle (${bundleResponse.status}).`);
+  if (!repairResponse.ok) throw new Error(`Could not load the scene integrity segment (${repairResponse.status}).`);
 
-  const encoded = (await response.text()).trim();
-  if (!encoded) throw new Error("The 3D scene bundle is empty.");
-  const binary = atob(encoded);
+  const encoded = (await bundleResponse.text()).trim();
+  const repair = (await repairResponse.text()).trim();
+  if (encoded.length !== 20176 || repair.length !== 1500) {
+    throw new Error("The 3D scene bundle did not pass its length check.");
+  }
+
+  // Correct the one repaired upload segment before decompression.
+  const verifiedBundle = encoded.slice(0, 12000) + repair + encoded.slice(13500);
+  let checksum = 2166136261;
+  for (let i = 0; i < verifiedBundle.length; i++) {
+    checksum = Math.imul(checksum ^ verifiedBundle.charCodeAt(i), 16777619) >>> 0;
+  }
+  if (checksum !== 1752861968) throw new Error("The 3D scene bundle failed its integrity check.");
+
+  const binary = atob(verifiedBundle);
   const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
   status("Building the cinematic worlds");
 
